@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Be the heart</title>
+<meta name="claude:search" content="An interactive explainer about how CPR keeps blood and oxygen reaching the brain. Readers press a chest to do compressions, watch pressure build up and collapse when they pause, and see how starting CPR early changes survival. Bold coral red, black and white, like a medical training poster. Also called an explorable explanation or interactive CPR simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <h1>Be the heart</h1>
+    <p class="lede">When a heart stops, blood stops reaching the brain. CPR means your hands do the pumping. Press the chest below and see how much blood you can get to the brain.</p>
+  </div>
+</header>
+
+<section class="rig" aria-label="CPR simulator">
+  <div class="inner rig-grid">
+
+    <div class="body-box">
+      <button id="press" class="press" aria-label="Press the chest. Hold down for each compression, or press the space bar.">
+        <svg id="body" viewBox="0 0 420 300" aria-hidden="true">
+          <!-- A slice through the chest, seen from the feet. -->
+          <!-- Chest wall: the ribs make a ring around the lungs and heart -->
+          <path class="ribs" d="M40 170 C 40 112, 100 92, 190 92 C 280 92, 340 112, 340 170 C 340 226, 290 258, 190 258 C 90 258, 40 226, 40 170 Z" />
+          <!-- spine at the back -->
+          <rect class="spine" x="160" y="226" width="60" height="26" rx="10" />
+          <!-- lungs -->
+          <ellipse class="lung" cx="104" cy="172" rx="50" ry="56" />
+          <ellipse class="lung" cx="276" cy="172" rx="50" ry="56" />
+          <!-- the artery carrying blood up from the heart to the brain -->
+          <path id="pipe" d="M208 196 C 210 132, 236 98, 262 80 S 318 44, 344 46" />
+          <path id="flow" d="M208 196 C 210 132, 236 98, 262 80 S 318 44, 344 46" />
+          <!-- brain: turns pink when blood reaches it -->
+          <g id="brain">
+            <ellipse cx="376" cy="48" rx="36" ry="28" />
+            <path class="fold" d="M356 42 q10 -9 20 0 q10 9 20 -1 M358 58 q10 -7 20 1 q9 6 18 -3" />
+          </g>
+          <!-- heart: squashed between breastbone and spine when you press -->
+          <g id="heart"><path d="M190 222 C 156 198, 146 174, 160 158 C 172 146, 186 150, 190 162 C 194 150, 208 146, 220 158 C 234 174, 224 198, 190 222 Z" /></g>
+          <!-- breastbone and hands: move down when you press -->
+          <g id="chest">
+            <rect class="sternum" x="158" y="86" width="64" height="14" rx="7" />
+            <g class="hands">
+              <rect class="arm" x="174" y="-60" width="32" height="114" rx="12" />
+              <rect x="160" y="50" width="60" height="34" rx="13" />
+              <rect class="top-hand" x="166" y="42" width="48" height="24" rx="11" />
+            </g>
+          </g>
+        </svg>
+        <span class="press-hint" id="hint">Hold to push, let go to let the chest rise</span>
+      </button>
+      <div class="auto-row">
+        <button id="auto" class="pill" aria-pressed="false">Do it for me</button>
+        <button id="pause" class="pill" disabled>Stop for 10 seconds</button>
+      </div>
+    </div>
+
+    <div class="readouts">
+      <div class="readout">
+        <span class="r-label">Your pace</span>
+        <span class="r-value"><b id="rate">0</b> per minute</span>
+        <div class="pace" aria-hidden="true">
+          <div class="pace-zone"></div>
+          <div id="pace-dot" class="pace-dot"></div>
+        </div>
+        <span class="r-note">Aim for the shaded zone: 100 to 120</span>
+      </div>
+      <div class="readout">
+        <span class="r-label">Pressure built up</span>
+        <div class="tank" aria-hidden="true"><div id="tank-fill"></div></div>
+        <span class="r-value"><b id="press-pct">0</b>% of what good CPR can reach</span>
+      </div>
+      <div class="readout">
+        <span class="r-label">Blood reaching the brain</span>
+        <span class="r-value big"><b id="brain-pct">0</b>% of normal</span>
+        <span class="r-note">Even perfect CPR only manages about 20 to 30%</span>
+      </div>
+      <p id="coach" class="coach" aria-live="polite">Start pressing.</p>
+    </div>
+
+    <canvas id="trace" aria-label="A line that draws the pressure from each compression over the last few seconds"></canvas>
+  </div>
+</section>
+
+<main>
+
+<section class="band">
+  <div class="inner">
+    <h2>What your hands are actually doing</h2>
+    <div class="steps">
+      <article>
+        <h3>Push down</h3>
+        <p>Pressing the breastbone about 5 to 6 cm squeezes the heart between it and the spine. Blood gets pushed out into the arteries, toward the brain.</p>
+      </article>
+      <article>
+        <h3>Let it rise</h3>
+        <p>When you let the chest come all the way back up, the heart refills with blood for the next push. Leaning on the chest between pushes cuts that refill short.</p>
+      </article>
+      <article>
+        <h3>Keep going</h3>
+        <p>One push doesn't do much. Pressure in the arteries builds up over many pushes in a row. That is why the meter climbs slowly.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="inner split">
+    <div>
+      <h2>Why stopping is so costly</h2>
+      <p>Press <b>Do it for me</b> above, wait for the pressure to build, then press <b>Stop for 10 seconds</b>.</p>
+      <p>Watch the meter. It took dozens of pushes to build up, and it falls apart within seconds of stopping. When you start again, you have to build it from the bottom. A heart researcher, Gordon Ewy, described exactly this: pressure to the brain <q>drops abruptly</q> every time compressions stop.</p>
+      <p>That is why the American Heart Association asks rescuers to keep pauses as short as possible and to check for a pulse for no more than 10 seconds.</p>
+    </div>
+    <div class="facts">
+      <div><b>100–120</b><span>pushes per minute</span></div>
+      <div><b>5–6 cm</b><span>deep, on an adult</span></div>
+      <div><b>Full</b><span>rise between pushes</span></div>
+      <div><b>≤10 s</b><span>for any pause</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="clock">
+  <div class="inner split">
+    <div>
+      <h2>Every minute without CPR costs brain</h2>
+      <p>CPR doesn't usually restart the heart. Its job is to keep oxygen moving to the brain until a defibrillator or paramedics arrive. Without it, brain damage becomes likely after about 5 minutes.</p>
+      <p>A US registry of almost 200,000 witnessed cardiac arrests compared people who got CPR from a bystander with people who didn't. Drag the slider to see how much the start time mattered.</p>
+    </div>
+    <div class="panel">
+      <label for="mins" class="ctl">Minutes until someone starts CPR <output id="mins-out">2</output></label>
+      <input type="range" id="mins" min="0" max="12" step="1" value="2">
+      <div class="timeline" aria-hidden="true">
+        <div class="seg s1"></div><div class="seg s2"></div><div class="seg s3"></div>
+        <div id="t-mark" class="t-mark"></div>
+      </div>
+      <div class="t-labels" aria-hidden="true"><span>0</span><span>2</span><span>5</span><span>10</span><span>12 min</span></div>
+      <p class="result"><b id="gain">81%</b> <span id="gain-text">better chance of surviving to leave hospital than with no CPR</span></p>
+      <p id="brain-text" class="brain-text"></p>
+      <p class="tiny">Registry results presented at the American Heart Association's 2024 science symposium. They are preliminary until published in a journal.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band pink">
+  <div class="inner">
+    <h2>If it ever happens in front of you</h2>
+    <ol class="do">
+      <li><b>Call for help.</b> Phone your local emergency number and ask someone to find a defibrillator (AED).</li>
+      <li><b>Push hard and fast</b> in the centre of the chest, 100 to 120 times a minute, letting it rise fully each time.</li>
+      <li><b>Don't stop</b> until help takes over or the person starts breathing normally.</li>
+    </ol>
+    <p class="wide">If you haven't been trained, the American Heart Association says hands-only CPR (pushes without breaths) is fine for an adult. A proper first aid course lets you practise on a manikin, which this page can't replace.</p>
+  </div>
+</section>
+
+<footer class="band sources">
+  <div class="inner">
+    <h2>Sources</h2>
+    <ol>
+      <li>American Heart Association. 2025 Guidelines for CPR and Emergency Cardiovascular Care, Part 7: Adult Basic Life Support. Rate 100 to 120 per minute, depth 5 to 6 cm, full recoil, pauses as short as possible, pulse checks no longer than 10 seconds, compression-only CPR for untrained rescuers.</li>
+      <li>Ewy GA. Cardiocerebral resuscitation: the new cardiopulmonary resuscitation. <cite>Circulation</cite> 2005;111:2134–2142. Perfusion pressure takes time to build and drops when compressions stop.</li>
+      <li>Schlesinger SA. Cardiopulmonary Resuscitation (CPR) in Adults. <cite>MSD Manual Professional Version</cite>, reviewed December 2024. Cardiac output during CPR is only 20 to 30% of normal.</li>
+      <li>Schlesinger SA. Cardiac Arrest and CPR. <cite>MSD Manual Consumer Version</cite>, December 2024. Brain damage is likely if cardiac arrest lasts more than 5 minutes.</li>
+      <li>American Heart Association News, 11 November 2024: bystander CPR within 10 minutes of cardiac arrest may improve survival (O'Keefe E et al., CARES registry, 198,869 witnessed arrests, 2013 to 2022).</li>
+    </ol>
+    <p class="tiny">The simulator is a simplified teaching model: the build-up and drop follow the shape described above, not exact measurements. This page explains an idea and is not a CPR course or medical advice.</p>
+    <p class="tiny">Made for Hack Club Explorables.</p>
+  </div>
+</footer>
+
+</main>
+
+<script src="main.js"></script>
+</body>
+</html>
