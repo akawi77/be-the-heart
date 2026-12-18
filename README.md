@@ -4,13 +4,6 @@ An interactive explanation of how CPR keeps blood reaching the brain, made for H
 
 Press and hold the chest to push, let go to let it rise. Readouts show your pace, how much pressure you have built up, and roughly how much blood reaches the brain. A pressure trace along the bottom draws each push like a hospital monitor. Lower down, a slider shows how survival changes with the minutes before someone starts CPR.
 
-## Files
-- `index.html`: the page and the chest drawing (SVG)
-- `style.css`: layout, colours, light and dark mode
-- `main.js`: the teaching model, the controls, the trace and the time slider
-
-No libraries and no build step. Open `index.html` in a browser.
-
 ## The model
 The numbers are a simplified teaching model, not a simulation. Each push moves the pressure part of the way toward how good that push was (best at 100 to 120 a minute). Stop for more than a second and it drains within a few seconds. Blood to the brain is shown as up to 30% of normal, the most good CPR manages.
 
